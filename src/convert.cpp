@@ -108,3 +108,9 @@ int16_t kd_float2int(float data)
     const float turns = turns_to_conv(data, static_cast<angle_unit_t>(ANGLE_UNIT));
     return int16_limit(turns * PID_SCALE, "kd");
 }
+
+float temp_int2float(int16_t data)
+{
+    const float turns = static_cast<float>(data) / TEMP_SCALE;
+    return turns;
+}

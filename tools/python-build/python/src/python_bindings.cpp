@@ -50,6 +50,18 @@ PYBIND11_MODULE(_core, m)
                    std::to_string(static_cast<int>(v.patch));
         });
 
+    // ==================== 电机状态查询模式 ====================
+    py::enum_<prot_query_t>(m, "QueryMode")
+        .value("FAULT_POS_VEL_TQE", QUERY_MODE_FAULT_POS_VEL_TQE)
+        .value("FAULT_TEMP_POS_VEL_TQE", QUERY_MODE_FAULT_TEMP_POS_VEL_TQE)
+        .export_values();
+
+    // 保留 C++ 枚举名作为模块级常量，方便从现有 C++ 示例迁移到 Python。
+    m.attr("QUERY_MODE_FAULT_POS_VEL_TQE") =
+        py::cast(QUERY_MODE_FAULT_POS_VEL_TQE);
+    m.attr("QUERY_MODE_FAULT_TEMP_POS_VEL_TQE") =
+        py::cast(QUERY_MODE_FAULT_TEMP_POS_VEL_TQE);
+
     // ==================== 电机状态（motor_state_t） ====================
     // time 是 steady_clock::time_point，无 pybind11 caster，不绑定。
     py::class_<motor_state_t>(m, "MotorState")
@@ -62,6 +74,7 @@ PYBIND11_MODULE(_core, m)
         .def_readwrite("position", &motor_state_t::position)
         .def_readwrite("velocity", &motor_state_t::velocity)
         .def_readwrite("torque", &motor_state_t::torque)
+        .def_readwrite("temp_mos", &motor_state_t::temp_mos)
         .def_readwrite("num", &motor_state_t::num)
         .def_readwrite("fw_version", &motor_state_t::fw_version)
         .def_readwrite("model", &motor_state_t::model)
@@ -151,6 +164,8 @@ PYBIND11_MODULE(_core, m)
         .def("brake", static_cast<void (CanPort::*)(uint8_t)>(&CanPort::brake), py::arg("id"))
         .def("reset", static_cast<void (CanPort::*)()>(&CanPort::reset))
         .def("reset", static_cast<void (CanPort::*)(uint8_t)>(&CanPort::reset), py::arg("id"))
+        .def("set_state_query", &CanPort::set_state_query, py::arg("query"),
+             "设置电机状态查询模式")
         .def("request_motor_state", &CanPort::request_motor_state)
         .def("motor_zero_pos_reset", &CanPort::motor_zero_pos_reset)
         .def("send", &CanPort::send)
@@ -203,6 +218,11 @@ PYBIND11_MODULE(_core, m)
         .def("brake", static_cast<void (Robot::*)(uint8_t, uint8_t)>(&Robot::brake), py::arg("can_port_id"), py::arg("id"))
         .def("reset", static_cast<void (Robot::*)()>(&Robot::reset))
         .def("reset", static_cast<void (Robot::*)(uint8_t, uint8_t)>(&Robot::reset), py::arg("can_port_id"), py::arg("id"))
+        .def("set_state_query", static_cast<void (Robot::*)(prot_query_t)>(&Robot::set_state_query),
+             py::arg("query"), "为所有 CAN 端口设置电机状态查询模式")
+        .def("set_state_query", static_cast<void (Robot::*)(uint8_t, prot_query_t)>(&Robot::set_state_query),
+             py::arg("can_port_id"), py::arg("query"),
+             "为指定 CAN 端口设置电机状态查询模式")
         .def("get_motor_state", &Robot::get_motor_state, py::arg("can_port_id"), py::arg("id"),
              py::return_value_policy::copy, "电机状态快照（None 表示电机不存在）")
         .def("get_can_port_state", &Robot::get_can_port_state, py::arg("can_port_id"),

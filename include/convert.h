@@ -14,6 +14,7 @@
 #define  TQE_SCALE   (100.0f)
 #define  ACC_SCALE   (1000.0f)
 #define  PID_SCALE   (10.0f)
+#define  TEMP_SCALE  (10.0f)
 
 
 typedef enum
@@ -39,6 +40,7 @@ int16_t kd_float2int(float data);
 float pos_int2float(int16_t data);
 float vel_int2float(int16_t data);
 float tqe_int2float(int16_t data);
+float temp_int2float(int16_t data);
 
 
 #endif

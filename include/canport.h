@@ -21,6 +21,7 @@ typedef struct
     float position;         // 电机位置，默认弧度
     float velocity;         // 电机速度，默认弧度
     float torque;           // 电机力矩
+    float temp_mos;         // 电机温度（需要通信板固件版本号 >= v6.1.0）
 
     uint32_t num;           // 每次更新电机状态时 +1
     std::chrono::steady_clock::time_point time; // 记录上次电机状态更新时的时间
@@ -68,6 +69,7 @@ public:
     void request_motor_state(void);
     uint8_t motor_zero_pos_reset(void);
 
+    void set_state_query(prot_query_t q);
     motor_state_t *get_motor_state(uint8_t id);
 
     void send(void);
@@ -78,6 +80,7 @@ private:
     version_s comm_version;  // 通信板版本号
     version_s sdk_version;   // SDK 版本号
     uint8_t can_port_id = 0;
+    prot_query_t query = QUERY_MODE_FAULT_POS_VEL_TQE;
 
     prot_cdc2comm_s prot_tdata;
     serial::Serial ser_dev;

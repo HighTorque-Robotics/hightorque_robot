@@ -218,6 +218,26 @@ uint8_t Robot::motor_zero_pos_reset()
 }
 
 
+void Robot::set_state_query(prot_query_t q)
+{
+    for (auto& can_port : can_ports)
+    {
+        can_port->set_state_query(q);
+    }
+}
+
+
+void Robot::set_state_query(uint8_t can_port_id, prot_query_t q)
+{
+    CanPort *can_port = get_can_port(can_port_id);
+    if (can_port == nullptr)
+    {
+        return;
+    }
+    can_port->set_state_query(q);
+}
+
+
 motor_state_t *Robot::get_motor_state(uint8_t can_port_id, uint8_t id)
 {
     CanPort *can_port = get_can_port(can_port_id);

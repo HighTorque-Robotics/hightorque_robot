@@ -51,6 +51,7 @@ typedef enum : uint8_t
 typedef enum : uint8_t
 {
     QUERY_MODE_FAULT_POS_VEL_TQE = 11,
+    QUERY_MODE_FAULT_TEMP_POS_VEL_TQE,
 } prot_query_t;
 #else
 typedef enum __attribute__((packed))
@@ -65,6 +66,7 @@ typedef enum __attribute__((packed))
 typedef enum __attribute__((packed))
 {
     QUERY_MODE_FAULT_POS_VEL_TQE = 11,
+    QUERY_MODE_FAULT_TEMP_POS_VEL_TQE,
 } __attribute__((packed)) prot_query_t;
 #endif
 
@@ -225,6 +227,18 @@ typedef struct
 typedef struct 
 {
     uint8_t id;
+    uint8_t mode;
+    uint8_t fault;
+    int16_t temp;
+    int16_t pos;
+    int16_t vel;
+    int16_t tqe;
+} query_mode_fault_temp_pos_vel_tqe_t;
+
+
+typedef struct 
+{
+    uint8_t id;
     uint8_t patch;
     uint8_t minor;
     uint8_t major;
@@ -252,6 +266,7 @@ typedef struct
     union
     {
         query_mode_fault_pos_vel_tqe_t mfpvt[30];
+        query_mode_fault_temp_pos_vel_tqe_t mftpvt[30];
     };
 } prot_motor_state_t;
 

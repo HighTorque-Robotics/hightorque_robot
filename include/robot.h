@@ -44,6 +44,9 @@ public:
     void reset();
     void reset(uint8_t can_port_id, uint8_t id);
 
+    void set_state_query(prot_query_t q);
+    void set_state_query(uint8_t can_port_id, prot_query_t q);
+
     motor_state_t *get_motor_state(uint8_t can_port_id, uint8_t id);
     fdcan_state_s *get_can_port_state(uint8_t can_port_id);
 

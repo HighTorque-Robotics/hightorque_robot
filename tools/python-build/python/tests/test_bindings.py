@@ -10,6 +10,7 @@ from hightorque_robot import (
     FdcanState,
     Motor,
     MotorState,
+    QueryMode,
     Robot,
     VersionInfo,
 )
@@ -34,6 +35,7 @@ def test_motor_state_defaults():
     assert s.position == 0.0
     assert s.velocity == 0.0
     assert s.torque == 0.0
+    assert s.temp_mos == 0.0
     assert s.num == 0
     assert s.model == ""
     assert s.name == ""
@@ -47,6 +49,7 @@ def test_motor_state_fields():
     s.position = 1.5
     s.velocity = -0.2
     s.torque = 2.0
+    s.temp_mos = 42.5
     s.num = 42
     s.fw_version.major = 6
     s.name = "joint_1"
@@ -54,6 +57,7 @@ def test_motor_state_fields():
     assert s.position == pytest.approx(1.5, abs=1e-7)
     assert s.velocity == pytest.approx(-0.2, abs=1e-7)
     assert s.torque == pytest.approx(2.0, abs=1e-7)
+    assert s.temp_mos == pytest.approx(42.5, abs=1e-7)
     assert s.num == 42
     assert s.name == "joint_1"
     assert s.fw_version.major == 6
@@ -91,6 +95,13 @@ def test_fdcan_fault_values():
     assert FdcanFault.BUS_OFF == 3
 
 
+def test_query_mode_values():
+    assert QueryMode.FAULT_POS_VEL_TQE.value == 11
+    assert QueryMode.FAULT_TEMP_POS_VEL_TQE.value == 12
+    assert hightorque_robot.QUERY_MODE_FAULT_POS_VEL_TQE == QueryMode.FAULT_POS_VEL_TQE
+    assert hightorque_robot.QUERY_MODE_FAULT_TEMP_POS_VEL_TQE == QueryMode.FAULT_TEMP_POS_VEL_TQE
+
+
 def test_parse_robot_params_signature():
     # Python 绑定只提供带 config_path 的版本。
     with pytest.raises(TypeError):
@@ -111,6 +122,7 @@ def test_cpp_public_method_names_are_bound_verbatim():
             "stop",
             "brake",
             "reset",
+            "set_state_query",
             "request_motor_state",
             "motor_zero_pos_reset",
             "get_motor_state",
@@ -128,6 +140,7 @@ def test_cpp_public_method_names_are_bound_verbatim():
             "stop",
             "brake",
             "reset",
+            "set_state_query",
             "request_motor_state",
             "get_motor_state",
             "get_id",
@@ -146,6 +159,7 @@ def test_cpp_public_method_names_are_bound_verbatim():
             "stop",
             "brake",
             "reset",
+            "set_state_query",
             "get_motor_state",
             "get_can_port_state",
         },

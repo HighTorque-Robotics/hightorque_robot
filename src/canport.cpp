@@ -400,7 +400,7 @@ void CanPort::motor_tdata_clean(uint8_t cmd)
             }
         }
         prot_tdata.data.contr.data_type = TINT16_NOHDR;
-        prot_tdata.data.contr.query = QUERY_MODE_FAULT_POS_VEL_TQE;
+        prot_tdata.data.contr.query = query;
     }
 }
 
@@ -525,7 +525,7 @@ void CanPort::request_motor_state()
 {
     port_tdata_clean(MODE_MOTOR_STATE, 2);
     prot_tdata.data.contr.data_type = TINT16_NOHDR;
-    prot_tdata.data.contr.query = QUERY_MODE_FAULT_POS_VEL_TQE;
+    prot_tdata.data.contr.query = query;
     send();
 }
 
@@ -657,6 +657,31 @@ void CanPort::check_motor_model()
         PRINT_ERROR("[CanPort%d] motor[%d] fw version: v%d.%d.%d, model: %s", can_port_id, id,
             motor.fw_version.major, motor.fw_version.minor, motor.fw_version.patch,
             motor.model.c_str());
+    }
+}
+
+
+void CanPort::set_state_query(prot_query_t q)
+{
+    switch (q)
+    {
+    case QUERY_MODE_FAULT_POS_VEL_TQE:
+        query = q;
+        break;
+    case QUERY_MODE_FAULT_TEMP_POS_VEL_TQE:
+        if (comm_version.data32 >= VER_COMBINE(6, 1, 0))
+        {
+            query = q;
+        }
+        else
+        {
+            PRINT_ERROR("[CanPort%d] temperature state query requires comm board version >= v6.1.0, got v%d.%d.%d",
+                can_port_id, comm_version.major, comm_version.minor, comm_version.patch);
+            exit(1);
+        }
+        break;
+    default:
+        break;
     }
 }
 
@@ -842,6 +867,25 @@ void CanPort::recv()
                             it->second.position = pos_int2float(prot_rdata.data.s.motor_state.mfpvt[i].pos);
                             it->second.velocity = vel_int2float(prot_rdata.data.s.motor_state.mfpvt[i].vel);
                             it->second.torque = tqe_int2float(prot_rdata.data.s.motor_state.mfpvt[i].tqe);
+                            it->second.num++;
+                            it->second.time = std::chrono::steady_clock::now();
+                        }
+                    }
+                    break;
+                case QUERY_MODE_FAULT_TEMP_POS_VEL_TQE:
+                    for (int i = 0; i < (prot_rdata.head.s.len - 1 - 3) / sizeof(query_mode_fault_temp_pos_vel_tqe_t); i++)
+                    {
+                        auto it = map_motors_state.find(prot_rdata.data.s.motor_state.mftpvt[i].id);
+                        if (it != map_motors_state.end())
+                        {
+                            it->second.mode = prot_rdata.data.s.motor_state.mftpvt[i].mode;
+                            it->second.fault = prot_rdata.data.s.motor_state.mftpvt[i].fault;
+
+                            it->second.temp_mos = temp_int2float(prot_rdata.data.s.motor_state.mftpvt[i].temp);
+                            it->second.position = pos_int2float(prot_rdata.data.s.motor_state.mftpvt[i].pos);
+                            it->second.velocity = vel_int2float(prot_rdata.data.s.motor_state.mftpvt[i].vel);
+                            it->second.torque = tqe_int2float(prot_rdata.data.s.motor_state.mftpvt[i].tqe);
+
                             it->second.num++;
                             it->second.time = std::chrono::steady_clock::now();
                         }
