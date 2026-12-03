@@ -285,8 +285,8 @@ typedef struct
             contr_pos_vel_tqe_t pvt[30];
             contr_pos_vel_acc_t pva[30];
             contr_pos_vel_tqe_kp_kd_t pvtpd[30];
-            uint16_t raw16[30];
-            uint8_t raw8[30 * 2];
+            uint16_t raw16[(PROT_DATA_LEN - 2) / sizeof(uint16_t)];
+            uint8_t raw8[PROT_DATA_LEN - 2];
         };
     };
 } contr_t;

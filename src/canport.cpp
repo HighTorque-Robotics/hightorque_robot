@@ -394,7 +394,7 @@ void CanPort::motor_tdata_clean(uint8_t cmd)
         }
         else
         {
-            for (int i = 0; i < id_max; i++)
+            for (int i = 0; i < id_max * 5; i++)
             {
                 prot_tdata.data.contr.raw16[i] = 0x8000;
             }
