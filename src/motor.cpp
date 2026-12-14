@@ -62,6 +62,12 @@ void Motor::brake()
 }
 
 
+void Motor::br_engage(bool engage)
+{
+    can_port->br_engage(id, engage);
+}
+
+
 void Motor::reset()
 {
     can_port->reset(id);

@@ -309,6 +309,7 @@ uint16_t CanPort::get_data_len(uint8_t mode, uint16_t num)
     {
         case MODE_STOP:
         case MODE_BRAKE:
+        case MODE_BR_ENGAGE:
             motor_one_len = 1;
             break;
         case MODE_POSITION:
@@ -385,7 +386,7 @@ void CanPort::motor_tdata_clean(uint8_t cmd)
         prot_tdata.head.s.cmd = cmd;
         prot_tdata.head.s.len = get_data_len(cmd, id_max);
 
-        if (cmd >= MODE_STOP && cmd <= MODE_BRAKE)
+        if ((cmd >= MODE_STOP && cmd <= MODE_BRAKE) || cmd == MODE_BR_ENGAGE)
         {
             for (int i = 0; i < id_max; i++)
             {
@@ -510,6 +511,23 @@ void CanPort::brake()
     for (auto it : map_motors_state)
     {
         prot_tdata.data.contr.raw8[it.first - 1] = 1;
+    }
+}
+
+
+void CanPort::br_engage(uint8_t id, bool engage)
+{
+    motor_tdata_clean(MODE_BR_ENGAGE);
+    prot_tdata.data.contr.raw8[id - 1] = (uint8_t)engage;
+}
+
+
+void CanPort::br_engage(bool engage)
+{
+    motor_tdata_clean(MODE_BR_ENGAGE);
+    for (auto it : map_motors_state)
+    {
+        prot_tdata.data.contr.raw8[it.first - 1] = (uint8_t)engage;
     }
 }
 

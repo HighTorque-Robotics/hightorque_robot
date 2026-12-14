@@ -41,6 +41,9 @@ public:
     void brake();
     void brake(uint8_t can_port_id, uint8_t id);
 
+    void br_engage(bool engage);
+    void br_engage(uint8_t can_port_id, uint8_t id, bool engage);
+
     void reset();
     void reset(uint8_t can_port_id, uint8_t id);
 

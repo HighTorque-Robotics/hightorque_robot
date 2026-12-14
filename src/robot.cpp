@@ -173,6 +173,26 @@ void Robot::brake(uint8_t can_port_id, uint8_t id)
 }
 
 
+void Robot::br_engage(bool engage)
+{
+    for (auto& can_port : can_ports)
+    {
+        can_port->br_engage(engage);
+    }
+}
+
+
+void Robot::br_engage(uint8_t can_port_id, uint8_t id, bool engage)
+{
+    CanPort *can_port = get_can_port(can_port_id);
+    if (can_port == nullptr)
+    {
+        return;
+    }
+    can_port->br_engage(id, engage);
+}
+
+
 void Robot::reset()
 {
     for (auto& can_port : can_ports)

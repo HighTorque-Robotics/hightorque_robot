@@ -66,6 +66,9 @@ public:
     void reset();
     void reset(uint8_t id);
 
+    void br_engage(bool engage);
+    void br_engage(uint8_t id, bool engage);
+
     void request_motor_state(void);
     uint8_t motor_zero_pos_reset(void);
 

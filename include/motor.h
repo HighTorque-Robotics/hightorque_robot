@@ -18,6 +18,7 @@ public:
 
     void stop();
     void brake();
+    void br_engage(bool engage);
     void reset();
 
     void request_motor_state();
