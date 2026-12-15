@@ -114,3 +114,13 @@ float temp_int2float(int16_t data)
     const float turns = static_cast<float>(data) / TEMP_SCALE;
     return turns;
 }
+
+float cur_int2float(int16_t data)
+{
+    return static_cast<float>(data) / CUR_SCALE;
+}
+
+float vol_int2float(int16_t data)
+{
+    return static_cast<float>(data) / VOL_SCALE;
+}

@@ -14,6 +14,8 @@
 #define  TQE_SCALE   (100.0f)
 #define  ACC_SCALE   (1000.0f)
 #define  PID_SCALE   (10.0f)
+#define  CUR_SCALE   (10.0f)
+#define  VOL_SCALE   (10.0f)
 #define  TEMP_SCALE  (10.0f)
 
 
@@ -41,6 +43,8 @@ float pos_int2float(int16_t data);
 float vel_int2float(int16_t data);
 float tqe_int2float(int16_t data);
 float temp_int2float(int16_t data);
+float cur_int2float(int16_t data);
+float vol_int2float(int16_t data);
 
 
 #endif

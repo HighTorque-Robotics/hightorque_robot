@@ -36,6 +36,10 @@ def test_motor_state_defaults():
     assert s.velocity == 0.0
     assert s.torque == 0.0
     assert s.temp_mos == 0.0
+    assert s.v_bus == 0.0
+    assert s.i_d == 0.0
+    assert s.i_q == 0.0
+    assert s.br_flag is False
     assert s.num == 0
     assert s.model == ""
     assert s.name == ""
@@ -50,6 +54,10 @@ def test_motor_state_fields():
     s.velocity = -0.2
     s.torque = 2.0
     s.temp_mos = 42.5
+    s.v_bus = 48.5
+    s.i_d = -1.5
+    s.i_q = 3.2
+    s.br_flag = True
     s.num = 42
     s.fw_version.major = 6
     s.name = "joint_1"
@@ -58,6 +66,10 @@ def test_motor_state_fields():
     assert s.velocity == pytest.approx(-0.2, abs=1e-7)
     assert s.torque == pytest.approx(2.0, abs=1e-7)
     assert s.temp_mos == pytest.approx(42.5, abs=1e-7)
+    assert s.v_bus == pytest.approx(48.5, abs=1e-7)
+    assert s.i_d == pytest.approx(-1.5, abs=1e-7)
+    assert s.i_q == pytest.approx(3.2, abs=1e-7)
+    assert s.br_flag is True
     assert s.num == 42
     assert s.name == "joint_1"
     assert s.fw_version.major == 6
@@ -98,8 +110,14 @@ def test_fdcan_fault_values():
 def test_query_mode_values():
     assert QueryMode.FAULT_POS_VEL_TQE.value == 11
     assert QueryMode.FAULT_TEMP_POS_VEL_TQE.value == 12
+    assert QueryMode.FAULT_CD_CQ.value == 13
+    assert QueryMode.VBUS_TMOS_TMOTOR.value == 15
+    assert QueryMode.FAULT_TEMP_POS_VEL_TQE_BR.value == 16
     assert hightorque_robot.QUERY_MODE_FAULT_POS_VEL_TQE == QueryMode.FAULT_POS_VEL_TQE
     assert hightorque_robot.QUERY_MODE_FAULT_TEMP_POS_VEL_TQE == QueryMode.FAULT_TEMP_POS_VEL_TQE
+    assert hightorque_robot.QUERY_MODE_FAULT_CD_CQ == QueryMode.FAULT_CD_CQ
+    assert hightorque_robot.QUERY_VBUS_TMOS_TMOTOR == QueryMode.VBUS_TMOS_TMOTOR
+    assert hightorque_robot.QUERY_MODE_FAULT_TEMP_POS_VEL_TQE_BR == QueryMode.FAULT_TEMP_POS_VEL_TQE_BR
 
 
 def test_parse_robot_params_signature():

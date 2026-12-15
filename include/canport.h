@@ -22,6 +22,10 @@ typedef struct
     float velocity;         // 电机速度，默认弧度
     float torque;           // 电机力矩
     float temp_mos;         // 电机温度（需要通信板固件版本号 >= v6.1.0）
+    float v_bus;            // 母线电压，单位 V（需要通信板固件版本号 >= v6.2.0）
+    float i_d;              // d 轴电流，单位 A（需要通信板固件版本号 >= v6.2.0）
+    float i_q;              // q 轴电流，单位 A（需要通信板固件版本号 >= v6.2.0）
+    bool br_flag;           // 抱闸开关标志（需要通信板固件版本号 >= v6.2.0，电机固件版本号 >= v0.9.0）
 
     uint32_t num;           // 每次更新电机状态时 +1
     std::chrono::steady_clock::time_point time; // 记录上次电机状态更新时的时间
@@ -82,6 +86,7 @@ public:
 private:
     version_s comm_version;  // 通信板版本号
     version_s sdk_version;   // SDK 版本号
+    version_s motor_min_ver = {}, motor_max_ver = {};  // 电机固件版本范围
     uint8_t can_port_id = 0;
     prot_query_t query = QUERY_MODE_FAULT_POS_VEL_TQE;
 

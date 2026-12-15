@@ -53,6 +53,9 @@ typedef enum : uint8_t
 {
     QUERY_MODE_FAULT_POS_VEL_TQE = 11,
     QUERY_MODE_FAULT_TEMP_POS_VEL_TQE,
+    QUERY_MODE_FAULT_CD_CQ,
+    QUERY_VBUS_TMOS_TMOTOR = 15,
+    QUERY_MODE_FAULT_TEMP_POS_VEL_TQE_BR,
 } prot_query_t;
 #else
 typedef enum __attribute__((packed))
@@ -68,6 +71,9 @@ typedef enum __attribute__((packed))
 {
     QUERY_MODE_FAULT_POS_VEL_TQE = 11,
     QUERY_MODE_FAULT_TEMP_POS_VEL_TQE,
+    QUERY_MODE_FAULT_CD_CQ,
+    QUERY_VBUS_TMOS_TMOTOR = 15,
+    QUERY_MODE_FAULT_TEMP_POS_VEL_TQE_BR,
 } __attribute__((packed)) prot_query_t;
 #endif
 
@@ -225,7 +231,7 @@ typedef struct
 } query_mode_fault_pos_vel_tqe_t;
 
 
-typedef struct 
+typedef struct
 {
     uint8_t id;
     uint8_t mode;
@@ -235,6 +241,38 @@ typedef struct
     int16_t vel;
     int16_t tqe;
 } query_mode_fault_temp_pos_vel_tqe_t;
+
+
+typedef struct
+{
+    uint8_t id;
+    uint8_t mode;
+    uint8_t fault;
+    int16_t i_d;
+    int16_t i_q;
+} query_mode_fault_cd_cq_t;
+
+
+typedef struct
+{
+    uint8_t id;
+    int16_t v_bus;
+    int16_t temp_mos;
+    int16_t reserved;  // 固定 0
+} query_vbus_tmos_tmotor_t;
+
+
+typedef struct
+{
+    uint8_t id;
+    uint8_t mode;
+    uint8_t fault;
+    int16_t temp;
+    int16_t pos;
+    int16_t vel;
+    int16_t tqe;
+    uint8_t br;
+} query_mode_fault_temp_pos_vel_tqe_br_t;
 
 
 typedef struct 
@@ -261,13 +299,16 @@ typedef struct
 } prot_motor_flag_t;
 
 
-typedef struct 
+typedef struct
 {
     uint8_t query;
     union
     {
         query_mode_fault_pos_vel_tqe_t mfpvt[30];
         query_mode_fault_temp_pos_vel_tqe_t mftpvt[30];
+        query_mode_fault_cd_cq_t mfcdcq[30];
+        query_vbus_tmos_tmotor_t vtt[30];
+        query_mode_fault_temp_pos_vel_tqe_br_t mftpvtbr[30];
     };
 } prot_motor_state_t;
 
